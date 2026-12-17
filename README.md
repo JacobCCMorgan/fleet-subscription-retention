@@ -45,7 +45,12 @@ assert result["subscriptions"] == {"renewed": 1}
 The return value includes counts, the selected date and a decision per input
 subscription in input order. A reason and evidence accompany a doubtful match.
 An absent category has count zero. A return value of `None` means that no supplied
-date covers the whole month. It is too early to report an outcome.
+date covers the whole month. Do not report a result until coverage is verified.
+
+If a separate export register establishes the first eligible date, pass it as
+`expected_snapshot="2031-10-01"` in the example above. The scorer raises
+`ValueError` when that date is missing, too early or differs from the first
+eligible date supplied. The check cannot select a more favourable date.
 
 ### What the caller must verify
 
@@ -58,6 +63,8 @@ date covers the whole month. It is too early to report an outcome.
 - Supply reusable lists or tuples. Use only the fields below. Keys must be trimmed,
   case-consistent text. Represent absent keys with null or an empty string.
   Resolve known transfers, corrections, placeholder identifiers and swaps upstream.
+  The scorer rejects common placeholders such as `N/A` and `unknown` in identity
+  fields. The reserved values are listed in `fsr.rules.PLACEHOLDERS`.
   A match describes observable endpoints. It cannot reconstruct intervening events.
 - Keep original files and identifiers outside the repository. Use synthetic or
   pseudonymous keys. The returned details preserve input order and should stay private.
@@ -65,7 +72,9 @@ date covers the whole month. It is too early to report an outcome.
 | Field | Input contract |
 | --- | --- |
 | `org`, `vin`, `unit`, `serial` | Organisation and matching identifiers. Each cohort row needs an organisation and at least one matching key. |
-| `expiry`, `returned`, `contract` | Calendar dates in YYYY-MM-DD form when present. The base expiry is required. |
+| `expiry` | End of the current term. Required on the base row. Use YYYY-MM-DD for all dates. |
+| `contract` | Optional original contract signing date. If both dates are present, signing must be on or before expiry. Reversed dates fail validation. |
+| `returned` | Optional device return date. |
 | `status` | Required on later rows. Active, inactive, deleted, unpaid, suspended or an explicit blank. Use blank, null or the string `none` only if a blank denotes a closed record in the source. |
 | `current_generation` | Optional boolean for the later device. Null or absence means unknown. |
 
@@ -81,13 +90,22 @@ date covers the whole month. It is too early to report an outcome.
    later row, hold both. An observed device change alone cannot establish renewal.
 3. **Apply rules in order.** Unpaid or suspended stays pending. An expiry moving
    forward at least 300 days requires active status for renewal. Otherwise that
-   long move is a contradiction. Moves of 1 to 299 days are extensions. Inactive
+   long move is a contradiction. A return date on a long move is flagged for
+   review without changing this precedence. Moves of 1 to 299 days are extensions. Inactive
    devices of current or unknown generation stay pending. Remaining rows with a
    return date, deleted or blank status, or a retired inactive device count as
    not renewed. Other unresolved rows stay pending.
 4. **Roll up by organisation.** Only fully decided groups can be all, partly or
    none renewed. One pending case or extension makes the organisation undecided.
    An organisation with one subscription cannot partly renew.
+
+## Limitations
+
+The first eligible snapshot is selected from the dates supplied. Without an
+independently verified expected date, omitting an earlier export can change
+the result. Date checks cannot detect every mapping mistake or prove that a
+snapshot is complete. Unrecognised placeholders can create false matches.
+Two observations cannot establish who paid or why a device was returned.
 
 The scorer works in memory. It groups later rows by organisation and scans the
 matching group for each subscription. Large individual fleets may require indexed
