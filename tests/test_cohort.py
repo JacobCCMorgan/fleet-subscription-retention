@@ -58,3 +58,33 @@ def test_invalid_cohorts_fail_before_the_cutoff(cohort):
 def test_an_invalid_selected_snapshot_is_not_replaced_with_a_later_one(bad):
     with pytest.raises(ValueError):
         score_cohort(MONTH, [A], {DAY: bad, "2031-11-01": [RENEWED]})
+
+
+@pytest.mark.parametrize("side", ["base", "later"])
+def test_reversed_contract_dates_cannot_look_like_a_renewal(side):
+    base, later = dict(A), dict(RENEWED)
+    (base if side == "base" else later)["contract"] = "2032-08-21"
+    with pytest.raises(ValueError, match="contract"):
+        score_cohort(MONTH, [base], {DAY: [later]})
+
+
+@pytest.mark.parametrize("contract", ["2031-08-19", "2031-08-20", "", None])
+def test_contract_may_be_earlier_equal_or_absent(contract):
+    result = score_cohort(MONTH, [dict(A, contract=contract)], {DAY: [RENEWED]})
+    assert result["subscriptions"] == {"renewed": 1}
+
+
+def test_expected_date_checks_the_first_snapshot_without_overriding_it():
+    later = "2031-10-09"
+    snapshots = {later: [make_row(status="deleted")], DAY: [RENEWED]}
+    result = score_cohort(MONTH, [A], snapshots, expected_snapshot=DAY)
+    assert result == score_cohort(MONTH, [A], snapshots)
+    assert result["subscriptions"] == {"renewed": 1}
+    with pytest.raises(ValueError, match="expected"):
+        score_cohort(MONTH, [A], snapshots, expected_snapshot=later)
+    with pytest.raises(ValueError, match="expected"):
+        score_cohort(MONTH, [A], {later: snapshots[later]}, expected_snapshot=DAY)
+    with pytest.raises(ValueError, match="expected"):
+        score_cohort(MONTH, [A], {}, expected_snapshot=DAY)
+    with pytest.raises(ValueError):
+        score_cohort(MONTH, [A], snapshots, expected_snapshot="20311001")

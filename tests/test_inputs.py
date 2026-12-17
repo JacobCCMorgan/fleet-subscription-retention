@@ -105,3 +105,42 @@ def test_a_misnamed_vehicle_field_must_not_enable_unit_fallback():
     base["fictional_identifier"] = base.pop("vin")
     with pytest.raises(ValueError, match="schema"):
         rules.classify(base, [make_row(vin="VIN2", expiry="2032-08-20")], LIST_DAY)
+
+
+@pytest.mark.parametrize("side", ["base", "later"])
+@pytest.mark.parametrize("key", ["vin", "org", "unit", "serial"])
+@pytest.mark.parametrize("value", ["N/A", "n/a", "Unknown", "null", "--", "?"])
+def test_placeholder_keys_cannot_create_a_renewal(side, key, value):
+    base, later = make_row(), make_row(expiry="2032-08-20")
+    (base if side == "base" else later)[key] = value
+    with pytest.raises(ValueError, match="placeholder"):
+        rules.classify(base, [later], LIST_DAY)
+
+
+@pytest.mark.parametrize("field", ["unit", "serial"])
+def test_absent_vehicle_id_is_distinct_from_a_different_id(field):
+    changes = {} if field == "unit" else {"unit": "U2"}
+    later = make_row(vin="", **changes)
+    result = rules.classify(make_row(), [later], LIST_DAY)
+    assert result["outcome"].startswith("pending: pairing")
+    assert "no VIN" in result["found_by"]
+    assert "another VIN" not in result["found_by"]
+    assert "the later row has no VIN" in result["evidence"]
+
+
+def test_missing_and_changed_candidates_are_described_together():
+    rows = [make_row(vin=None), make_row(vin="VIN2")]
+    for order in (rows, rows[::-1]):
+        result = rules.classify(make_row(), order, LIST_DAY)
+        assert result["outcome"].startswith("pending: pairing")
+        assert "missing or different VINs" in result["found_by"]
+
+
+def test_return_date_flags_a_long_renewal_without_changing_precedence():
+    expiry = (date(2031, 8, 20) + timedelta(days=300)).isoformat()
+    row = make_row(expiry=expiry, returned="2031-08-19")
+    result = rules.classify(make_row(), [row], LIST_DAY)
+    assert result["outcome"] == "renewed"
+    assert result["flags"] == ["return date present"]
+    row["status"] = "unpaid"
+    assert rules.classify(make_row(), [row], LIST_DAY)["outcome"] == "pending: unpaid"

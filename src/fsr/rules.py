@@ -23,6 +23,7 @@ RENEW_MIN_DAYS = 300
 PENDING_STATUS = ("unpaid", "suspended")
 BLANK_STATUS = ("", "none")
 DECIDED = ("renewed", "not renewed")
+PLACEHOLDERS = frozenset({"n/a", "n.a.", "null", "none", "unknown", "not available", "-", "--", "?"})
 
 
 def _day(value: str) -> dt.date:
@@ -57,9 +58,14 @@ def _validate(row):
         key = row.get(name)
         if key is not None and (not isinstance(key, str) or key.strip() != key):
             raise ValueError("identity keys must be trimmed text or null")
+        if key and key.casefold() in PLACEHOLDERS:
+            raise ValueError("placeholder identity key")
     for name in ("expiry", "returned", "contract"):
         if row.get(name) not in (None, ""):
             _day(row[name])
+    # Canonical ISO dates are ordered chronologically by their text representation.
+    if row.get("contract") and row.get("expiry") and row["contract"] > row["expiry"]:
+        raise ValueError("the original contract date cannot follow expiry")
     generation = row.get("current_generation")
     if generation is not None and type(generation) is not bool:
         raise ValueError("device generation must be a boolean or null")
@@ -125,9 +131,15 @@ def find(base, later_rows):
         by_unit = [r for r in same_org if base.get("unit") and r.get("unit") == base["unit"]]
         if by_unit:
             many = "a row" if len(by_unit) == 1 else "several rows"
-            return None, f"VIN not found; same unit number on {many} with another VIN", _evidence(base, by_unit)
+            missing = sum(not candidate.get("vin") for candidate in by_unit)
+            reason = "another VIN"
+            if missing:
+                reason = "no VIN" if missing == len(by_unit) else "missing or different VINs"
+            return None, f"VIN not found; same unit number on {many} with {reason}", _evidence(base, by_unit)
         by_serial = [r for r in same_org if base.get("serial") and r.get("serial") == base["serial"]]
         if by_serial:
+            if any(not candidate.get("vin") for candidate in by_serial):
+                return None, "same serial, at least one candidate has no VIN", _evidence(base, by_serial)
             return None, "same organisation and serial, other VIN and unit number", _evidence(base, by_serial)
         return None, "not found in the organisation", []
     if base.get("unit"):
@@ -169,6 +181,8 @@ def observed(base, row, how: str):
         return f"pending: {status}", flags
     moved = (_day(row["expiry"]) - _day(base["expiry"])).days if row.get("expiry") else None
     if moved is not None and moved >= RENEW_MIN_DAYS:
+        if row.get("returned"):
+            flags.add("return date present")
         return ("renewed" if status == "active" else "pending: contradiction (extended, not active)"), flags
     if moved is not None and 0 < moved < RENEW_MIN_DAYS:
         return "extended", flags

@@ -15,13 +15,14 @@ def _identity(row):
     raise ValueError("each cohort member needs a matching key")
 
 
-def score_cohort(month, cohort, snapshots):
+def score_cohort(month, cohort, snapshots, *, expected_snapshot=None):
     """Return counts and per-row decisions in input order, or None until the whole month matures.
 
     Supply an independently validated, nonempty expiry cohort from a single earlier
     snapshot. Only complete, normalised later snapshots belong in the date mapping.
     The result contains no source keys. Distinct base rows claiming the same later
-    subscription remain unresolved together.
+    subscription remain unresolved together. An independently established
+    expected_snapshot must match the first eligible date supplied.
     """
     month_maturity_day(month)
     if not isinstance(cohort, (list, tuple)) or not cohort:
@@ -36,6 +37,10 @@ def score_cohort(month, cohort, snapshots):
             raise ValueError("mixed or incorrect expiry month")
 
     day = first_complete_list(month, snapshots)
+    if expected_snapshot is not None:
+        _day(expected_snapshot)
+        if day != expected_snapshot:
+            raise ValueError("the first eligible snapshot differs from the expected date")
     if day is None:
         return None
     later = snapshots[day]
