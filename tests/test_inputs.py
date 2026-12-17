@@ -87,3 +87,21 @@ def test_later_revisions_do_not_change_a_mature_month():
     snapshots = {"2031-10-09": [make_row(status="deleted")], "2031-10-01": [make_row(expiry="2032-08-20")]}
     day, result = scoring.score_month(make_row(), snapshots, "2031-08")
     assert (day, result["outcome"]) == ("2031-10-01", "renewed")
+
+
+def test_one_shot_snapshots_cannot_lose_matches_on_reuse():
+    rows = [make_row(expiry="2032-08-20"), make_row(vin="VIN2", expiry="2032-08-20")]
+    stream = iter(rows)
+    with pytest.raises(ValueError, match="reusable"):
+        scoring.score_month(make_row(), {"2031-10-01": stream}, "2031-08")
+    assert list(stream) == rows
+    for vin in ("VIN1", "VIN2"):
+        day, result = scoring.score_month(make_row(vin=vin), {"2031-10-01": tuple(rows)}, "2031-08")
+        assert (day, result["outcome"]) == ("2031-10-01", "renewed")
+
+
+def test_a_misnamed_vehicle_field_must_not_enable_unit_fallback():
+    base = make_row()
+    base["fictional_identifier"] = base.pop("vin")
+    with pytest.raises(ValueError, match="schema"):
+        rules.classify(base, [make_row(vin="VIN2", expiry="2032-08-20")], LIST_DAY)

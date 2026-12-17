@@ -51,6 +51,8 @@ def _status(row) -> str:
 def _validate(row):
     if not isinstance(row, Mapping):
         raise ValueError("expected a normalised row")
+    if row.keys() - {"org", "vin", "unit", "serial", "status", "expiry", "returned", "contract", "current_generation"}:
+        raise ValueError("use the normalised schema only")
     for name in ("org", "vin", "unit", "serial"):
         key = row.get(name)
         if key is not None and (not isinstance(key, str) or key.strip() != key):
@@ -108,6 +110,8 @@ def find(base, later_rows):
     reviewer: it is not paired, and what speaks for it is returned as evidence. A row without an organisation is not
     paired at all: two rows that both lack one do not share one.
     """
+    if not isinstance(later_rows, (list, tuple)):
+        raise ValueError("the snapshot must be a reusable list or tuple")
     _validate(base)
     if not base.get("org"):
         return None, "the row has no organisation", []
