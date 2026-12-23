@@ -46,6 +46,8 @@ def evaluate(cases, *, population, independent, covered, checked):
     uncertain_bad = sum(c.baseline is False and c.reconstructed is None for c in cases)
     net = restored - errors
     low, high = net - uncertain_good - missing, net + uncertain_bad + missing
+    # With a carry-forward baseline and comparable endpoints, every
+    # observed change is a baseline miss. Report both requirements.
     pre = dict(independent=independent, covered=covered, checked=checked,
                observed_change=changed > 0, imperfect=base + missing < population, repeated=traced >= 2)
     verdict = "not assessable"

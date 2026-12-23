@@ -157,6 +157,30 @@ print(result["state"])
 PY
 ```
 
+### Input checks and review codes
+
+A snapshot cannot cover a day later than its business day or known
+availability day. A later availability timestamp does not extend coverage.
+The boundary solver treats a missing snapshot key or `None` on an edited
+field as missing evidence. An explicit blank in an event may instead be
+a known old or new value. Never translate an unknown snapshot into a known
+blank to resolve a cut.
+
+Provide a whole attribution window to `candidates`. After a device change,
+a closure can refer to the new serial. Include prior and possible subsequent
+owners in the same organisation. Reuse can yield several candidates and
+does not merge their unit histories. An empty set still requires a scope
+check. Use `guarded_changes` for unit-scoped updates before replay. Handle
+transfers, closures and unresolved identity changes separately.
+
+Boundary search accepts up to eight changing rows per subscription per day,
+under a 50,000 permutation budget. Forward replay accepts up to ten.
+A whole row with no change does not constrain the answer. For resolvable
+days `noop_checks` uses zero-based input positions. A row is compatible if
+it can occur anywhere on at least one admissible path, in conflict if it
+cannot, or unknown when evidence is insufficient. Each check stands alone.
+These diagnostics never break ties.
+
 ## Evaluate one field and interval at a time
 
 Fix uniquely paired subscriptions before scoring. Compare against carrying
@@ -168,7 +192,9 @@ values separately. It measures a delivery policy.
 
 Require independent snapshots, complete interior coverage, checked boundaries,
 a real change, an imperfect baseline and at least two changed cases with
-attributable, fully replayable chains. A trace may be wrong. Missing evidence
+attributable, fully replayable chains. The observed-change and imperfect-baseline flags describe separate
+requirements. They coincide for a known endpoint change when the only
+baseline is the unmodified starting value. A trace may be wrong. Missing evidence
 or inconclusive bounds yield **not assessable**. A nonpositive upper net
 bound means **no improvement** when prerequisites hold. A strictly positive
 lower net bound with at least 95% lower agreement means **net improvement**.
