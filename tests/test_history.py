@@ -1,0 +1,64 @@
+"""Synthetic, normalised change records."""
+from itertools import permutations
+
+import pytest
+
+from fsr.history import SnapshotEvidence, business_day, export_check, identity_tokens, replay, unknown_effect
+
+D = "2031-02-04"
+N = "2031-02-05"
+
+
+def work(*rows):
+    return replay({"x": 0, "y": 2}, ((D, row) for row in rows))
+
+
+def test_same_day_atomicity():
+    for rows in permutations([[("x", 0, 1), ("y", 3, 2)], [("x", 1, 2), ("y", 2, 3)]]):
+        assert work(*rows)["code"] == "no order"
+    for rows in permutations([[("x", 0, 1), ("y", 2, 3)], [("x", 1, 2), ("y", 3, 2)]]):
+        assert work(*rows)["state"] == {"x": 2, "y": 2}
+
+
+def test_repeats_forks_and_limits():
+    row = [("x", 0, 1)]
+    assert work(row, row)["code"] == "no order"
+    assert work(row, [("x", 0, 2)])["code"] == "no order"
+    assert work(row + row)["code"] == "repeated field"
+    assert work(*([row] * 11))["code"] == "search limit"
+    assert work([("z", 1, 2)])["code"] == "missing field"
+    assert work([("x", 0, 0)])["moved"] == set()
+    assert work(row, [("x", 1, 0)])["state"]["x"] == 0
+    assert work(row, [("y", 2, 4)])["moved"] == {"x", "y"}
+
+
+def test_calendar_order():
+    first = (D, [("x", 0, 1)])
+    second = (N, [("x", 1, 2)])
+    assert replay({"x": 0}, iter([second, first]))["state"]["x"] == 2
+    assert not replay({"x": 0}, [second])["reached"]
+
+
+@pytest.mark.parametrize("text", [D, D+"T01:00", "", None, "invalid"])
+def test_export_is_aware(text):
+    with pytest.raises(ValueError):
+        business_day(text)
+
+
+def test_separate_business_days_and_export_evidence():
+    assert business_day(N+"T07:40Z") == D
+    assert business_day("2031-08-05T07:40+00:00") == "2031-08-05"
+    assert export_check([N], exported_at=N+"T06:00Z") == "contradiction"
+    assert export_check([N], day_limit=N) == "time unknown"
+    assert export_check([N], exported_at=N+"T20:00Z") == "verified"
+    assert SnapshotEvidence(D).confirmed_through is None
+    with pytest.raises(ValueError):
+        SnapshotEvidence(D, N, N+"T06:00Z")
+
+
+def test_identity_and_unnamed_changes():
+    assert identity_tokens(" a ", [("unit", "a", "b")]) == {("unit", "A"), ("unit", "B")}
+    assert identity_tokens("b", [("vin", "v1", "v2")]) & identity_tokens("a", [("unit", "a", "b")])
+    assert not unknown_effect([("note", "a", "a")])
+    assert unknown_effect([("note", "a", "b")])
+    assert unknown_effect([(None, None, "")])
