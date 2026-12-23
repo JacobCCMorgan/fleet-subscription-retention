@@ -82,3 +82,14 @@ def test_cycle_and_cut_are_different_counts():
     assert r["starts"] == [X] and r["ends"] == [{"x": "c"}]
     both = boundary(dict(X, y="d"), [A + [("y", "c", "d")], B])
     assert both["solutions"] == [((0, 1), 2)]
+
+
+def test_diagnostic_time_does_not_select_an_order():
+    before = [("x", "a", "a")]
+    after = [("x", "b", "b")]
+    r = boundary(X, [before, A, after], times=[3, 2, 3])
+    assert r["noop_checks"] == {0: "conflict", 2: "compatible"}
+    assert r["ends"] == [{"x": "b"}]
+    assert boundary(X, [A, B, after])["code"] == "several ends"
+    assert boundary(X, [A, B, after])["noop_checks"] == {2: "compatible"}
+    assert boundary({}, [after])["noop_checks"] == {0: "unknown"}

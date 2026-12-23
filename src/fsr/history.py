@@ -19,7 +19,8 @@ class SnapshotEvidence:
     def __post_init__(self):
         _day(self.business_day)
         if self.confirmed_through is not None:
-            _day(self.confirmed_through)
+            if _day(self.confirmed_through) > _day(self.business_day):
+                raise ValueError("coverage extends beyond the business day")
         if self.available_at is not None:
             available = business_day(self.available_at)
             if self.confirmed_through and self.confirmed_through > available:
@@ -88,17 +89,24 @@ def replay(start, lines):
 
     A known empty value may be represented by None. A missing field is
     unavailable. Hold unreadable or unattributed events upstream.
+    Up to ten changing rows per day are searched. A no-op diagnostic
+    checks if the row could fit anywhere on a valid path for that day.
+    It never selects a path or changes the replayed state.
     """
     keys = tuple(start)
     state = tuple(start.values())
-    moved, days = set(), {}
-    for day, changes in lines:
+    moved, days, unchanged, diagnostics = set(), {}, {}, {}
+    for position, (day, changes) in enumerate(lines):
         _day(day)
         line = tuple(tuple(change) for change in changes)
         if len({name for name, _, _ in line}) != len(line):
             return {"reached": False, "code": "repeated field", "day": day}
+        todo = days.setdefault(day, Counter())
         if any(old != new for _, old, new in line):
-            days.setdefault(day, Counter())[line] += 1
+            todo[line] += 1
+        else:
+            unchanged.setdefault(day, {}).setdefault(line, []).append(position)
+            diagnostics[position] = "unknown"
     for day, todo in sorted(days.items()):
         problem = None
         if sum(todo.values()) > MAX_LINES_PER_DAY:
@@ -110,7 +118,13 @@ def replay(start, lines):
             if len(ends) != 1:
                 problem = "several ends" if ends else "no order"
         if problem:
-            return {"reached": False, "code": problem, "day": day}
+            return {"reached": False, "code": problem, "day": day, "noop_checks": diagnostics}
+        for row, positions in unchanged.get(day, {}).items():
+            if not row or any(name not in start for name, _, _ in row):
+                continue
+            possible = _ends(state, todo + Counter([row]), keys)
+            for position in positions:
+                diagnostics[position] = "compatible" if possible else "conflict"
         (state,) = ends
         moved |= {name for line in todo for name, old, new in line if old != new}
-    return {"reached": True, "state": dict(zip(keys, state)), "moved": moved}
+    return {"reached": True, "state": dict(zip(keys, state)), "moved": moved, "noop_checks": diagnostics}

@@ -72,3 +72,17 @@ def test_identity_and_unnamed_changes():
 ])
 def test_unknown_values_are_not_unit_numbers(old, new, review):
     assert unknown_effect(iter([("tag", old, new)])) is review
+
+
+@pytest.mark.parametrize("when", [None, "2031-02-09T12:00:00-08:00"])
+def test_coverage_cannot_postdate_the_snapshot(when):
+    with pytest.raises(ValueError, match="business day"):
+        SnapshotEvidence(D, N, when)
+    assert SnapshotEvidence(D, D, when).confirmed_through == D
+
+
+def test_noop_diagnostics_can_see_intermediate_values_without_changing_the_result():
+    result = work([("x", 1, 1)], [("x", 1, 2)], [("x", 0, 1)], [("x", 3, 3)], [("z", 0, 0)])
+    assert result["state"]["x"] == 2
+    assert result["noop_checks"] == {0: "compatible", 3: "conflict", 4: "unknown"}
+    assert work([("x", 1, 1)])["noop_checks"] == {0: "conflict"}

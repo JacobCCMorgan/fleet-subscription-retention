@@ -37,6 +37,11 @@ def boundary(listed, rows, *, prior=None, earlier=(), times=None, unique=True):
     comparable instants, with None for unknowns. Prior is independently
     established state immediately before the day. Row positions identify
     observations and impose no chronology. Equal records retain multiplicity.
+    A missing key or None on a touched snapshot field means unknown.
+    A known blank inside an edit may still be represented by None.
+    Enumerate up to eight changing rows (50,000 permutation budget).
+    Each unchanged row is diagnosed separately across admissible paths,
+    including any known times. It never supplies a cutoff or selects a path.
     """
     rows = [tuple(tuple(change) for change in row) for row in rows]
     earlier = [(day, tuple(changes)) for day, changes in earlier]
@@ -44,7 +49,8 @@ def boundary(listed, rows, *, prior=None, earlier=(), times=None, unique=True):
     if len(times) != len(rows):
         raise ValueError("supply one timestamp or None per record")
     indices = [i for i, row in enumerate(rows) if any(a != b for k, a, b in row)]
-    result = dict(noop=len(rows)-len(indices), solutions=[], orders=0, starts=[], ends=[])
+    checks = dict.fromkeys(sorted(set(range(len(rows))).difference(indices)), "unknown")
+    result = dict(noop=len(checks), noop_checks=checks, solutions=[], orders=0, starts=[], ends=[])
     touched = {k for i in indices for k, _, _ in rows[i]}
     if not unique or any(listed.get(k) is None for k in touched):
         return dict(result, code="missing evidence")
@@ -68,12 +74,15 @@ def boundary(listed, rows, *, prior=None, earlier=(), times=None, unique=True):
                     seen.add(k)
         if any(start.get(k) != value for k, value in prior.items()):
             continue
+        path = [state.copy()] if checks else []
         if state == listed:
             cuts.append(0)
         for pos, i in enumerate(order, 1):
             if any(state[k] != a for k, a, b in rows[i]):
                 break
             state.update((k, b) for k, a, b in rows[i])
+            if checks:
+                path.append(state.copy())
             if state == listed:
                 cuts.append(pos)
         else:
@@ -87,12 +96,27 @@ def boundary(listed, rows, *, prior=None, earlier=(), times=None, unique=True):
                 contradicted = True
                 continue
             result["orders"] += 1
+            for j, code in checks.items():
+                if code == "compatible" or not rows[j] or any(listed.get(k) is None for k, _, _ in rows[j]):
+                    continue
+                checks[j] = "conflict"
+                for cut, step in enumerate(path):
+                    if any(step[k] != value for k, value, _ in rows[j]):
+                        continue
+                    if times[j] is not None:
+                        if any(times[i] is not None and times[i] > times[j] for i in order[:cut]):
+                            continue
+                        if any(times[i] is not None and times[i] < times[j] for i in order[cut:]):
+                            continue
+                    checks[j] = "compatible"
+                    break
             if start not in result["starts"]:
                 result["starts"].append(start)
             if state not in result["ends"]:
                 result["ends"].append(state)
             result["solutions"].extend((order, cut) for cut in cuts)
     if incomplete:
+        checks.update(dict.fromkeys(checks, "unknown"))
         return dict(result, code="missing evidence")
     if not result["ends"]:
         if contradicted:
