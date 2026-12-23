@@ -109,8 +109,76 @@ Two observations cannot establish who paid or why a device was returned.
 
 The scorer works in memory. It groups later rows by organisation and scans the
 matching group for each subscription. Large individual fleets may require indexed
-matching. This package does not ingest raw exports, replay change logs, train a
-forecast or certify a production cutoff.
+matching. The snapshot scorer uses no change log. Separate offline modules now
+support normalised log replay. This package does not ingest raw exports, train
+a forecast or certify a production cutoff.
+
+## How far can the history be reconstructed?
+
+The published examples, fixtures and tests are synthetic. The workflow was also
+checked privately against operating records, using local identity resolution
+and de-identified comparisons. Those inputs and private adapters are excluded.
+These are offline checks. No deployment or business impact is claimed.
+
+1. Record the business day, independently supported coverage cutoff and first
+   known availability separately. Subtracting a day for maturity does not
+   establish coverage. Preserve date labels. Convert offset-aware timestamps
+   to the business zone. Do not infer the export time from the last edit.
+2. Exclude the first and last days of each capped extract as independent
+   sources. Require identical records including multiplicity on overlapping
+   interior days. An agreeing pair still cannot prove source completeness.
+3. Resolve organisations by full key with one-way name projection. Hold
+   ambiguous names and conflicting rosters. Unit numbers can be reused.
+   Candidate links include possible aliases and do not prove ownership.
+   Check competing claims across the full cohort under both exchange policies.
+   In `fsr.exchange`, `exchange` is the individual trace before collision checks.
+   Aggregate the joint `outcome` only. Never sum single-row classifications.
+   A retired-unit return flag requires a unique VIN match within the organisation
+   and the same unit number.
+4. Hold undated, unreadable or disputed changes with a reason before replay.
+   Provide whole normalised records for one subscription at a time. Keep each
+   row atomic, group by day and test admissible orders against the old values.
+   A boundary snapshot can cut through a day. Use a common cut across fields.
+   Accept only a unique end. Keep unresolved reasons such as `no order` or
+   `search limit`. Neither file order nor a later answer selects a path.
+
+Try an out-of-order day after installation. The input dates are fictional.
+
+```sh
+python - <<'PY'
+from fsr.history import replay
+day = "2024-01-09"
+result = replay({"status": "active"}, [
+    (day, [("status", "suspended", "inactive")]),
+    (day, [("status", "active", "suspended")]),
+])
+assert result["reached"] and result["state"]["status"] == "inactive"
+print(result["state"])
+PY
+```
+
+## Evaluate one field and interval at a time
+
+Fix uniquely paired subscriptions before scoring. Compare against carrying
+the initial value forward on that same population. Retain unresolved rows.
+In `fsr.evaluation`, unknown outcomes count as possible misses or matches.
+A correct baseline at risk can lose a point, a wrong one can gain a point
+and an unknown baseline permits either. Report the fallback that keeps prior
+values separately. It measures a delivery policy.
+
+Require independent snapshots, complete interior coverage, checked boundaries,
+a real change, an imperfect baseline and at least two changed cases with
+attributable, fully replayable chains. A trace may be wrong. Missing evidence
+or inconclusive bounds yield **not assessable**. A nonpositive upper net
+bound means **no improvement** when prerequisites hold. A strictly positive
+lower net bound with at least 95% lower agreement means **net improvement**.
+If even upper agreement is below 95% despite a positive lower net bound,
+report **improvement below 95%**. Agreement alone, one replay or one extra
+match cannot establish overall usefulness.
+
+Expiry extensions do not demonstrate payment. Log dates lack times and their
+zone may be unverified. An absent record does not rule out a hardware swap.
+An observed cutoff in one export cannot establish another export's cutoff.
 
 ## Test
 
