@@ -35,3 +35,23 @@ def test_present_unit_is_required_even_if_the_value_chain_connects():
     assert candidates({1: state}, rows) == [{1}]
     changes = guarded_changes("U", [("serial", "S", "T")])
     assert not replay(state, [("2031-02-05", changes)])["reached"]
+
+
+def test_closures_follow_device_changes_in_either_file_order():
+    snap = {1: dict(org="A", unit="U", serial="S"), 2: dict(org="B", unit="U", serial="T")}
+    swap = (["A"], "U", [("serial", "S", "T")], None)
+    close = (["A"], None, [], " t ")
+    for order in permutations([swap, close]):
+        stream = ((iter(orgs), unit, iter(changes), device) for orgs, unit, changes, device in order)
+        assert candidates(snap, stream) == [{1}, {1}]
+    assert candidates(snap, [close]) == [set()]
+
+
+def test_device_reuse_broadens_closures_without_merging_unit_edits():
+    snap = {1: dict(org="A", unit="U", serial="S"), 2: dict(org="A", unit="V", serial="T")}
+    records = [(["A"], "W", [("serial", "S", "T")], None),
+               (["A"], "U", [("unit", "U", "W")], None),
+               (["A"], "V", [("serial", "T", None)], None),
+               (["A"], None, [], "T")]
+    assert candidates(snap, records) == [{1}, {1}, {2}, {1, 2}]
+    assert candidates(snap, records + [(["A"], None, [], "")])[-1] == set()
