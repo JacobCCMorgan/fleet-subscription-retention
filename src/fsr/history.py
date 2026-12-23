@@ -99,14 +99,16 @@ def replay(start, lines):
     for position, (day, changes) in enumerate(lines):
         _day(day)
         line = tuple(tuple(change) for change in changes)
-        if len({name for name, _, _ in line}) != len(line):
-            return {"reached": False, "code": "repeated field", "day": day}
+        duplicate = len({name for name, _, _ in line}) != len(line)
         todo = days.setdefault(day, Counter())
         if any(old != new for _, old, new in line):
+            if duplicate:
+                return {"reached": False, "code": "repeated field", "day": day}
             todo[line] += 1
         else:
-            unchanged.setdefault(day, {}).setdefault(line, []).append(position)
             diagnostics[position] = "unknown"
+            if not duplicate:
+                unchanged.setdefault(day, {}).setdefault(line, []).append(position)
     for day, todo in sorted(days.items()):
         problem = None
         if sum(todo.values()) > MAX_LINES_PER_DAY:

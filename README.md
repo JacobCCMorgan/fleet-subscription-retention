@@ -179,7 +179,9 @@ A whole row with no change does not constrain the answer. For resolvable
 days `noop_checks` uses zero-based input positions. A row is compatible if
 it can occur anywhere on at least one admissible path, in conflict if it
 cannot, or unknown when evidence is insufficient. Each check stands alone.
-These diagnostics never break ties.
+These diagnostics never break ties. A row repeating a field is invalid
+for replay if any value changes. If every value stays the same, a
+repeated field makes only that row's diagnostic unknown.
 
 ## Evaluate one field and interval at a time
 

@@ -99,6 +99,8 @@ def boundary(listed, rows, *, prior=None, earlier=(), times=None, unique=True):
             for j, code in checks.items():
                 if code == "compatible" or not rows[j] or any(listed.get(k) is None for k, _, _ in rows[j]):
                     continue
+                if len({k for k, _, _ in rows[j]}) != len(rows[j]):
+                    continue
                 checks[j] = "conflict"
                 for cut, step in enumerate(path):
                     if any(step[k] != value for k, value, _ in rows[j]):

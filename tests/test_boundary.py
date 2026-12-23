@@ -93,3 +93,16 @@ def test_diagnostic_time_does_not_select_an_order():
     assert boundary(X, [A, B, after])["code"] == "several ends"
     assert boundary(X, [A, B, after])["noop_checks"] == {2: "compatible"}
     assert boundary({}, [after])["noop_checks"] == {0: "unknown"}
+
+
+@pytest.mark.parametrize("other", ["a", "b"])
+def test_duplicate_field_in_an_unchanged_record_has_no_decision_power(other):
+    note = [("x", "a", "a"), ("x", other, other)]
+    rows = [A, note]
+    cut = boundary({"x": "a"}, rows)
+    trace = replay({"x": "a"}, [(P, row) for row in rows])
+    assert cut["noop_checks"] == trace["noop_checks"] == {1: "unknown"}
+    assert cut["code"] == "adopt" and cut["ends"] == [trace["state"]] == [{"x": "b"}]
+    mixed = A + note
+    assert boundary({"x": "a"}, [mixed])["code"] == "repeated field"
+    assert replay({"x": "a"}, [(P, mixed)])["code"] == "repeated field"
