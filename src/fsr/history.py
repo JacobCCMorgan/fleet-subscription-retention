@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import datetime as dt
 from zoneinfo import ZoneInfo
 
-from .changelog import normalise_unit
+from .changelog import Event, normalise_unit
 from .rules import _day
 
 MAX_LINES_PER_DAY = 10
@@ -58,8 +58,8 @@ def identity_tokens(unit, changes):
 
 
 def unknown_effect(triples):
-    return any(label is None or normalise_unit(old) != normalise_unit(new)
-               for label, old, new in triples)
+    """Use the parser review rule. Unknown fields need not be identifiers."""
+    return Event("update", unrecognised=tuple(triples)).needs_review
 
 
 def _ends(state: tuple, lines: Counter, keys: tuple) -> set:

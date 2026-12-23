@@ -62,3 +62,13 @@ def test_identity_and_unnamed_changes():
     assert not unknown_effect([("note", "a", "a")])
     assert unknown_effect([("note", "a", "b")])
     assert unknown_effect([(None, None, "")])
+
+
+@pytest.mark.parametrize("old,new,review", [
+    ("a", "A", True),
+    ("left ", "left", True),
+    ("", "unknown", True),
+    ("", "", False),
+])
+def test_unknown_values_are_not_unit_numbers(old, new, review):
+    assert unknown_effect(iter([("tag", old, new)])) is review
