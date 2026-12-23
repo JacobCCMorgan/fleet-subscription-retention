@@ -86,3 +86,23 @@ def test_noop_diagnostics_can_see_intermediate_values_without_changing_the_resul
     assert result["state"]["x"] == 2
     assert result["noop_checks"] == {0: "compatible", 3: "conflict", 4: "unknown"}
     assert work([("x", 1, 1)])["noop_checks"] == {0: "conflict"}
+
+
+@pytest.mark.parametrize("day,previous,before,midnight", [
+    ("2031-02-05", "2031-02-04", "2031-02-05T07:59:59Z", "2031-02-05T08:00Z"),
+    ("2031-08-05", "2031-08-04", "2031-08-05T06:59:59Z", "2031-08-05T07:00Z"),
+    ("2031-02-05", "2031-02-04", "2031-02-05T16:59+09:00", "2031-02-05T17:00+09:00"),
+])
+@pytest.mark.parametrize("known", [False, True])
+def test_availability_cannot_precede_the_local_snapshot_day(day, previous, before, midnight, known):
+    cutoff = previous if known else None
+    with pytest.raises(ValueError, match="availability"):
+        SnapshotEvidence(day, cutoff, before)
+    assert SnapshotEvidence(day, cutoff, midnight).confirmed_through == cutoff
+    assert SnapshotEvidence(day, cutoff).available_at is None
+
+
+def test_historical_label_cannot_postdate_availability_even_without_coverage():
+    with pytest.raises(ValueError, match="availability"):
+        SnapshotEvidence("2031-02-05", None, "2031-02-04T20:00Z")
+    assert SnapshotEvidence(D, D, N + "T08:00Z").business_day == D

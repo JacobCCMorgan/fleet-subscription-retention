@@ -123,7 +123,11 @@ These are offline checks. No deployment or business impact is claimed.
 1. Record the business day, independently supported coverage cutoff and first
    known availability separately. Subtracting a day for maturity does not
    establish coverage. Preserve date labels. Convert offset-aware timestamps
-   to the business zone. Do not infer the export time from the last edit.
+   to America/Los_Angeles. A historical snapshot cannot be available on a
+   local date before its business day, even when coverage is unknown.
+   The confirmed coverage date cannot exceed the business day. A missing
+   availability time stays unknown. Dates alone cannot establish order
+   within a day. Do not infer the export time from the last edit.
 2. Exclude the first and last days of each capped extract as independent
    sources. Require identical records including multiplicity on overlapping
    interior days. An agreeing pair still cannot prove source completeness.

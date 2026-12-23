@@ -23,8 +23,8 @@ class SnapshotEvidence:
                 raise ValueError("coverage extends beyond the business day")
         if self.available_at is not None:
             available = business_day(self.available_at)
-            if self.confirmed_through and self.confirmed_through > available:
-                raise ValueError("coverage extends beyond availability")
+            if self.business_day > available:
+                raise ValueError("snapshot business day is later than availability")
 
 
 def business_day(moment, zone="America/Los_Angeles"):
