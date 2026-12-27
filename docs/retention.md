@@ -29,8 +29,9 @@ Use exposure.segments(term) for days since signing. A reporting Span clips
 the evidence. With calendar=True the origin becomes the day before the
 first included day. For example, (0, 2] and (5, 10] give seven supported
 days and a final age of ten. Re-entry does not restore days three to five.
-Join adjacent evidence and count a shared boundary once. A dated exit
-after signing needs positive support on its day before clipping.
+For segments, join adjacent evidence and count a shared boundary once.
+An exit dated after signing needs support from a positive span on the
+exit day before clipping.
 
 Use observed_years for tenure in a prespecified observation window.
 The earliest supplied year starts the window. At an internal excluded
@@ -74,30 +75,66 @@ Neither delayed entry nor censoring corrects selective record retention.
   applies year screening and preserves contract age. Even an excluded
   first year requires fresh evidence before re-entry. A span whose first
   credited day falls in a withheld year contributes no time, even when
-  it continues into a passing year. Supply a new supported span to resume.
+  it continues into a passing year. Screen each supplied span before
+  joining adjacent time. A fresh span starting at the same boundary can
+  therefore resume observation. If December 31 of a withheld year is
+  both the first span's last day and the next span's open left boundary,
+  the second span can contribute from January 1 of a passing year.
+  Setting include_proxy=False removes proxy time from the curve. It
+  keeps the original year decisions, even if removing the proxy exits
+  from the screen would have allowed a withheld year to pass.
 
 Use annual.assign once per term. The policy range is calendar years 2000
-through 2040 for all supplied dates. Count quarantined and undated rows
-separately. A dated return wins over expiry, even for a disputed status
+through 2040 for all supplied dates. After basic input validation,
+annual.assign quarantines a term with any out-of-range date before
+checking support for its exit day. Screening continues for other terms.
+Count quarantined and undated rows separately.
+
+A dated return wins over expiry, even for a disputed status
 that cannot count as an ordinary exit. Next use a qualified proxy, then
-a scheduled year for screening only. An administrative date by itself
+a scheduled year for screening only. A schedule known at the cutoff
+still counts toward that year's assigned total if it falls later in
+the same year. It adds no observed exit. An administrative date by itself
 does not establish a return. The optional omit_schedule audit drops only
-that last source and never controls publication.
+scheduled assignments and never controls publication.
 
 Block estimates if either denominator is zero, proxies are at least half
 of ordinary exits, or unsupported terms exceed half of all assigned terms.
-Return all reasons. A located ordinary exit without a start counts in the
-first screen and as unknown in the second. An independent observation
-point can support status without duration. A schedule alone cannot.
+Return all reasons. The second screen counts an assigned term as unknown
+if it lacks a start, has a disputed exit date, or has neither an ordinary
+exit nor an observation span. A located ordinary exit without a start
+still counts in the first screen.
+
+With a start and no date dispute, use these rules for the second screen.
+
+* An observation can support status even when the end is UNKNOWN or
+  CONFLICT. An earlier year's span counts for a later scheduled year.
+  A schedule alone cannot establish support.
+* A qualified proxy counts as an ordinary exit even if all its time
+  depends on the proxy or it expires on signing with no span.
+* A retirement date alone does not count as an ordinary exit. A term
+  retired on signing with no span counts as unknown. A point on that
+  day can establish status without adding time at risk.
+
 All segments must already have passed source reconciliation. Discard
 unverified time upstream. Do not promote mere absence to active status.
 
 annual.annual returns the original gate and one scenario. size counts the
 opening terms, organisations the known distinct firms. observed, proxies,
 retired, early_censors and followed partition the group by final evidence.
+An undated retirement counts as retired if its last supported period ends
+on or before the horizon, even if an isolated point follows. If it has any
+supported time after the horizon, classify it like an open term. In all
+other cases, a point at the horizon after support ended earlier leaves the
+term in early_censors. Only a positive period ending in ordinary censoring
+at the horizon counts as followed.
+
 coverage counts ordinary exits or observation through the horizon.
-strict_coverage excludes proxy exits even on the horizon. assumed overlaps
-retired and never improves coverage. exit_share needs five opening firms.
+strict_coverage excludes proxy exits even on the horizon. In MAIN, a
+proxy that expires later can still support follow-up through the horizon
+and count in strict_coverage. INDEPENDENT removes that proxy-only time
+before assessing follow-up. assumed overlaps retired and never improves
+coverage. exit_share needs five opening firms.
 retention also requires five at risk on the last day and continuous support.
 Use annual_paths for internal checks only. If the endpoint fails, suppress
 intermediate estimates too.
@@ -115,11 +152,14 @@ both curves. A status conflict instead belongs to End.CONFLICT and
 never enters the ordinary denominator. A verified return on the signing
 day counts as a known ordinary exit even without a span, but adds no
 time at risk. Reject unsupported dated exits after signing unless
-explicitly disputed. Ignore schedules before
-signing for year assignment. If a retirement bracket straddles the
-opening without evidence at entry, the late scenario raises an error.
-Resolve that ambiguity first. Never infer opening membership from the
-later endpoint.
+explicitly disputed. Ignore schedules before signing for year assignment.
+
+In LATE, annual.annual raises an error if a retirement bracket straddles
+the opening without evidence at entry, even for a withheld year.
+annual_paths checks the annual gate first. If that gate withholds the
+year, it returns an empty tuple before checking for an ambiguous bracket.
+For passing years both functions require resolution of the ambiguity.
+Never infer opening membership from the later endpoint.
 
 ## Pointwise cluster intervals
 
@@ -135,9 +175,11 @@ First require an eligible point in the original sample. Missing firm
 keys block intervals for horizons after affected terms enter. Draws
 recheck time support, not firm disclosure or yearly eligibility.
 valid counts successful draws. failures groups unsuccessful draws by
-reason. Return no limits if any draw fails. With complete support take
-the values at zero-based indices round((B - 1) * p) for p equal to
-0.025 and 0.975, rounding halves to even. Do not interpolate.
+reason. For each scenario and horizon, withhold both limits if any draw
+fails at that point. A failure at a later horizon leaves valid intervals
+at earlier horizons intact. With complete support take the values
+at zero-based indices round((B - 1) * p) for p equal to 0.025 and 0.975,
+rounding halves to even. Do not interpolate.
 These intervals describe sampling variability under independent firms,
 not uncertainty about unobserved events. A handful of firms is not
 enough to validate nominal coverage.
@@ -146,5 +188,6 @@ The independent reference in tests/sql/synthetic_risk.sql expands days
 from a second, hand-entered ledger. The test checks every risk count,
 firm count, event count, daily product and opening denominator, with an
 absolute tolerance of 1e-12 for floating point only. The minimal test
-run skips the three modules that need NumPy or DuckDB. The full run
+run skips the three modules that need NumPy or DuckDB and the individual
+test of interval failures by horizon, which requires NumPy. The full run
 also compares the complete output byte for byte with examples/synthetic.
