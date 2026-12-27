@@ -20,3 +20,19 @@ and returned on the first day of this year has one observed day if both
 dates delimit a supported span. It is in the opening group. A term signed
 on the first day is new. A later observation alone cannot put it or an
 older interrupted subscription in the opening group.
+
+## Time at risk
+
+Use exposure.segments(term) for days since signing. A reporting Span clips
+the evidence. With calendar=True the origin becomes the day before the
+first included day. For example, (0, 2] and (5, 10] give seven supported
+days and a final age of ten. Re-entry does not restore days three to five.
+Join adjacent evidence and count a shared boundary once. A dated exit
+after signing needs positive support on its day before clipping.
+
+Use observed_years for tenure in a prespecified observation window.
+The earliest supplied year starts the window. At an internal excluded
+year, drop the rest of a crossing span. Require fresh evidence in a
+later eligible year. An empty set contributes nothing. For a proxy-free
+comparison, mark all dependent time, including any inferred bridge.
+Without an exact retirement day, only use the last supported day to censor.
