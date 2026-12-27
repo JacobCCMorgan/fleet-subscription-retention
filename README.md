@@ -226,3 +226,8 @@ python -m fsr.synthetic_demo
 The tests cover identity conflicts, maturity boundaries, status precedence,
 organisation outcomes and the command-line example. The runtime uses only
 the standard library. See [LICENSE](LICENSE) for the MIT terms.
+
+## Observation histories
+
+See the [retention input contract](docs/retention.md) for the distinction
+between existing subscriptions and new signings.
