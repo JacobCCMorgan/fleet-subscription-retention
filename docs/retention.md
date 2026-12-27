@@ -36,3 +36,25 @@ year, drop the rest of a crossing span. Require fresh evidence in a
 later eligible year. An empty set contributes nothing. For a proxy-free
 comparison, mark all dependent time, including any inferred bridge.
 Without an exact retirement day, only use the last supported day to censor.
+
+## Reading the risk table
+
+Pass validated segments and positive reporting days to risk.risk_table.
+Supply one time axis and a complete history per key. At t the risk set
+contains enter < t <= leave. Remove events before censors at a tie.
+Entries at t join after t. An interruption removes exposure until re-entry.
+The product starts at one and multiplies by (n - d) / n using the current
+subscription count n and event count d. Organisations are distinct known
+keys, not the denominator. Missing identifiers never create firms.
+
+Rows include the origin when present, requested days and every change.
+at_risk and organisations precede removals. enter_after counts arrivals.
+returns, proxies and assumed are events. retired, interrupted and
+censored remove exposure without an event. survival is absent when reason
+is set. A missing origin, any unsupported day or an unsupported tail blocks
+extrapolation. Fewer than five known organisations blocks that point.
+This diagnostic table is for internal checks on eligible spans. Apply
+year eligibility before pooling. Never publish identifiable rows.
+
+Independent censoring and comparable delayed entrants are assumptions.
+Neither delayed entry nor censoring corrects selective record retention.
