@@ -14,6 +14,8 @@ parser or a way to verify a contract from an expiry date.
 | end | OPEN, RETURN, PROXY, RETIREMENT, UNKNOWN or CONFLICT. PROXY requires an independently qualified closure. UNKNOWN means closed without a located day. |
 | closed | Observed return, individual retirement date or a disputed return date. Leave blank for an unlocated retirement. |
 | expiry | Scheduled date. Only PROXY makes this an event. A future schedule can be known at the cutoff. |
+| retirement_by | Optional verified upper date for RETIREMENT without an exact closed date. It must follow the end of the last positive span and cannot exceed the ledger cutoff. Apply the same year screen as for all other dates. This date alone does not establish an observed exit. |
+| date_disputed | Boolean, False by default. Only a located RETURN or PROXY can carry this flag. A disputed date still counts in the ordinary and unknown counts for screening. Exclude the term from the opening group and both curves. Use CONFLICT for disputed status instead. |
 
 Synthetic example: a term signed on the last day of the previous year
 and returned on the first day of this year has one observed day if both
@@ -58,3 +60,63 @@ year eligibility before pooling. Never publish identifiable rows.
 
 Independent censoring and comparable delayed entrants are assumptions.
 Neither delayed entry nor censoring corrects selective record retention.
+
+## Which number answers the question?
+
+* For confirmed departures, divide observed returns by the opening group.
+  This is a lower bound on documented exits. Do not subtract it from one
+  to estimate retention.
+* For retention through the cutoff, use the product limit in calendar
+  days on that group. Include qualified proxies, censor administrative
+  retirements and remove unsupported time. Do not compare a partial year
+  to a full year as if their horizons were equal.
+* For duration, use annual.tenure with the first observation year. It
+  applies year screening and preserves contract age. Even an excluded
+  first year requires fresh evidence before re-entry. A span whose first
+  credited day falls in a withheld year contributes no time, even when
+  it continues into a passing year. Supply a new supported span to resume.
+
+Use annual.assign once per term. The policy range is calendar years 2000
+through 2040 for all supplied dates. Count quarantined and undated rows
+separately. A dated return wins over expiry, even for a disputed status
+that cannot count as an ordinary exit. Next use a qualified proxy, then
+a scheduled year for screening only. An administrative date by itself
+does not establish a return. The optional omit_schedule audit drops only
+that last source and never controls publication.
+
+Block estimates if either denominator is zero, proxies are at least half
+of ordinary exits, or unsupported terms exceed half of all assigned terms.
+Return all reasons. A located ordinary exit without a start counts in the
+first screen and as unknown in the second. An independent observation
+point can support status without duration. A schedule alone cannot.
+All segments must already have passed source reconciliation. Discard
+unverified time upstream. Do not promote mere absence to active status.
+
+annual.annual returns the original gate and one scenario. size counts the
+opening terms, organisations the known distinct firms. observed, proxies,
+retired, early_censors and followed partition the group by final evidence.
+coverage counts ordinary exits or observation through the horizon.
+strict_coverage excludes proxy exits even on the horizon. assumed overlaps
+retired and never improves coverage. exit_share needs five opening firms.
+retention also requires five at risk on the last day and continuous support.
+Use annual_paths for internal checks only. If the endpoint fails, suppress
+intermediate estimates too.
+
+INDEPENDENT removes proxy-only time and rebuilds membership. EARLY and
+LATE treat exact retirements as exits. For a bracket, supply retirement_by
+as the verified upper endpoint and end the last span on the supported
+lower endpoint. The alternatives assume departure at one endpoint each.
+Without a bracket or an exact day neither invents an event. Comparisons
+are sensitivity scenarios, not guaranteed bounds or confidence intervals.
+
+A disputed ordinary exit day (date_disputed=True) still counts as
+located for screening but also counts as unknown. Exclude the term from
+both curves. A status conflict instead belongs to End.CONFLICT and
+never enters the ordinary denominator. A verified return on the signing
+day counts as a known ordinary exit even without a span, but adds no
+time at risk. Reject unsupported dated exits after signing unless
+explicitly disputed. Ignore schedules before
+signing for year assignment. If a retirement bracket straddles the
+opening without evidence at entry, the late scenario raises an error.
+Resolve that ambiguity first. Never infer opening membership from the
+later endpoint.

@@ -57,7 +57,7 @@ def segments(term: Term, *, window: Span | None = None,
         raise ValueError("calendar time requires an explicit window")
     if window is not None and (not isinstance(window, Span) or window.proxy_only):
         raise ValueError("invalid reporting window")
-    if term.start is None:
+    if term.start is None or term.date_disputed:
         return ()
     if term.stop and term.end in (End.RETURN, End.PROXY, End.RETIREMENT):
         if term.stop > term.start and not any(s.covers(term.stop) for s in term.spans):
@@ -95,7 +95,7 @@ def observed_years(term: Term, years: frozenset[int], *, include_proxy: bool = T
 
     A gap in eligible years requires a new span after the gap to resume observation.
     """
-    if not years:
+    if not years or term.date_disputed:
         return ()
     if any(type(y) is not int or not 1 < y <= 9999 for y in years):
         raise ValueError("invalid reporting years")

@@ -53,16 +53,22 @@ class Term:
     end: End = End.OPEN
     closed: date | None = None
     expiry: date | None = None
+    retirement_by: date | None = None
+    date_disputed: bool = False
 
     def __post_init__(self):
         _key(self.key)
         if self.org is not None:
             _key(self.org)
-        for day in (self.start, self.closed, self.expiry):
+        for day in (self.start, self.closed, self.expiry, self.retirement_by):
             if day is not None:
                 _day(day)
         if not isinstance(self.end, End) or type(self.spans) is not tuple:
             raise TypeError("expected an End and a tuple of spans")
+        if type(self.date_disputed) is not bool or (
+            self.date_disputed and self.end not in (End.RETURN, End.PROXY)
+        ):
+            raise ValueError("date disputes require a located ordinary exit")
         if self.end is End.RETURN and self.closed is None:
             raise ValueError("a return requires its own date")
         if self.closed is not None and self.end not in (End.RETURN, End.RETIREMENT, End.CONFLICT):
@@ -83,13 +89,20 @@ class Term:
                 raise ValueError("observation after closure")
             previous = period.through
 
+        if self.retirement_by is not None:
+            if self.end is not End.RETIREMENT or self.closed or not self.spans:
+                raise ValueError("expected an interval retirement")
+            last = self.spans[-1]
+            if last.after == last.through or last.through >= self.retirement_by:
+                raise ValueError("invalid retirement bracket")
+
     @property
     def stop(self) -> date | None:
         return self.expiry if self.end is End.PROXY else self.closed
 
     def at_opening(self, year: int) -> bool:
         opening = date(year, 1, 1)
-        return bool(self.start and self.start < opening and
+        return bool(not self.date_disputed and self.start and self.start < opening and
                     any(s.covers(opening) for s in self.spans))
 
 
@@ -107,7 +120,7 @@ class Ledger:
         if len({t.key for t in self.terms}) != len(self.terms):
             raise ValueError("duplicate subscription")
         for term in self.terms:
-            dates = (term.start, term.stop, *(s.through for s in term.spans))
+            dates = (term.start, term.stop, term.retirement_by, *(s.through for s in term.spans))
             if any(d and d > self.cutoff for d in dates):
                 raise ValueError("evidence after cutoff")
 
