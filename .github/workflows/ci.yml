@@ -1,4 +1,4 @@
-name: Snapshot checks
+name: Snapshot and retention checks
 on:
   push:
     branches: [main]
@@ -11,8 +11,10 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.10", "3.12"]
+        install: [minimal, full]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,6 +22,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m pip install ".[dev]"
+      - name: Install the dependency-free package
+        run: |
+          python -m pip install .
+          python -I -m fsr.synthetic_demo
+      - name: Install test dependencies
+        run: python -m pip install ".[dev]"
+      - name: Enable statistical and SQL checks
+        if: matrix.install == 'full'
+        run: |
+          python -m pip install ".[stats,audit]"
+          python -I -c "import numpy, duckdb"
+      - run: python -m pip check
       - run: python -m pytest -q
-      - run: python -m fsr.synthetic_demo
+      - name: Check the installed report
+        if: matrix.install == 'full'
+        run: |
+          python -I -m fsr.retention.synthetic_report > "$RUNNER_TEMP/synthetic_report.md"
+          diff -u examples/synthetic/synthetic_report.md "$RUNNER_TEMP/synthetic_report.md"

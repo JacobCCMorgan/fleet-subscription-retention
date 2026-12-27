@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 390" role="img">
+<title>A gap removes exposure, not tenure</title>
+<desc>Term j leaves after day two and returns after day five.</desc>
+<rect width="920" height="390" rx="16" fill="#f5f8fb"/>
+<g font-family="Arial, sans-serif">
+<text x="32" y="36" text-anchor="start" font-size="15" font-weight="700" fill="#006956">SYNTHETIC   /   TEN DAYS</text>
+<text x="32" y="74" text-anchor="start" font-size="27" font-weight="700" fill="#142b40">A gap removes exposure, not tenure</text>
+<text x="32" y="122" text-anchor="start" font-size="17" font-weight="600" fill="#142b40">Day</text>
+<text x="32" y="165" text-anchor="start" font-size="17" font-weight="600" fill="#142b40">Term j</text>
+<text x="32" y="208" text-anchor="start" font-size="17" font-weight="600" fill="#142b40">At risk</text>
+<text x="32" y="251" text-anchor="start" font-size="17" font-weight="600" fill="#142b40">Firms</text>
+<text x="32" y="294" text-anchor="start" font-size="17" font-weight="600" fill="#142b40">Exits</text>
+<text x="32" y="337" text-anchor="start" font-size="17" font-weight="600" fill="#142b40">Retained</text>
+<rect x="194" y="141" width="64" height="32" rx="5" fill="#006956"/>
+<text x="226" y="122" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">1</text>
+<text x="226" y="165" text-anchor="middle" font-size="16" font-weight="600" fill="#ffffff">in</text>
+<text x="226" y="208" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">10</text>
+<text x="226" y="251" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">9</text>
+<text x="226" y="294" text-anchor="middle" font-size="16" font-weight="600" fill="#a04415">1</text>
+<text x="226" y="337" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">90.0%</text>
+<rect x="265" y="141" width="64" height="32" rx="5" fill="#006956"/>
+<text x="297" y="122" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">2</text>
+<text x="297" y="165" text-anchor="middle" font-size="16" font-weight="600" fill="#ffffff">in</text>
+<text x="297" y="208" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">9</text>
+<text x="297" y="251" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">9</text>
+<text x="297" y="294" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">0</text>
+<text x="297" y="337" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">90.0%</text>
+<rect x="336" y="141" width="64" height="32" rx="5" fill="#e4eaf0"/>
+<text x="368" y="122" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">3</text>
+<text x="368" y="165" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">gap</text>
+<text x="368" y="208" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">8</text>
+<text x="368" y="251" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">8</text>
+<text x="368" y="294" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">0</text>
+<text x="368" y="337" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">90.0%</text>
+<rect x="407" y="141" width="64" height="32" rx="5" fill="#e4eaf0"/>
+<text x="439" y="122" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">4</text>
+<text x="439" y="165" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">gap</text>
+<text x="439" y="208" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">8</text>
+<text x="439" y="251" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">8</text>
+<text x="439" y="294" text-anchor="middle" font-size="16" font-weight="600" fill="#a04415">1</text>
+<text x="439" y="337" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">78.8%</text>
+<rect x="478" y="141" width="64" height="32" rx="5" fill="#e4eaf0"/>
+<text x="510" y="122" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">5</text>
+<text x="510" y="165" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">gap</text>
+<text x="510" y="208" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">7</text>
+<text x="510" y="251" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">7</text>
+<text x="510" y="294" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">0</text>
+<text x="510" y="337" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">78.8%</text>
+<rect x="549" y="141" width="64" height="32" rx="5" fill="#006956"/>
+<text x="581" y="122" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">6</text>
+<text x="581" y="165" text-anchor="middle" font-size="16" font-weight="600" fill="#ffffff">in</text>
+<text x="581" y="208" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">8</text>
+<text x="581" y="251" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">8</text>
+<text x="581" y="294" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">0</text>
+<text x="581" y="337" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">78.8%</text>
+<rect x="620" y="141" width="64" height="32" rx="5" fill="#006956"/>
+<text x="652" y="122" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">7</text>
+<text x="652" y="165" text-anchor="middle" font-size="16" font-weight="600" fill="#ffffff">in</text>
+<text x="652" y="208" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">7</text>
+<text x="652" y="251" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">7</text>
+<text x="652" y="294" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">0</text>
+<text x="652" y="337" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">78.8%</text>
+<rect x="691" y="141" width="64" height="32" rx="5" fill="#006956"/>
+<text x="723" y="122" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">8</text>
+<text x="723" y="165" text-anchor="middle" font-size="16" font-weight="600" fill="#ffffff">in</text>
+<text x="723" y="208" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">7</text>
+<text x="723" y="251" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">7</text>
+<text x="723" y="294" text-anchor="middle" font-size="16" font-weight="600" fill="#a04415">1</text>
+<text x="723" y="337" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">67.5%</text>
+<rect x="762" y="141" width="64" height="32" rx="5" fill="#006956"/>
+<text x="794" y="122" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">9</text>
+<text x="794" y="165" text-anchor="middle" font-size="16" font-weight="600" fill="#ffffff">in</text>
+<text x="794" y="208" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">6</text>
+<text x="794" y="251" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">6</text>
+<text x="794" y="294" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">0</text>
+<text x="794" y="337" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">67.5%</text>
+<rect x="833" y="141" width="64" height="32" rx="5" fill="#006956"/>
+<text x="865" y="122" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">10</text>
+<text x="865" y="165" text-anchor="middle" font-size="16" font-weight="600" fill="#ffffff">in</text>
+<text x="865" y="208" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">6</text>
+<text x="865" y="251" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">6</text>
+<text x="865" y="294" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">0</text>
+<text x="865" y="337" text-anchor="middle" font-size="16" font-weight="600" fill="#142b40">67.5%</text>
+<text x="32" y="371" text-anchor="start" font-size="15" font-weight="400" fill="#142b40">Exits include the day-four proxy. Day six is an administrative censor.</text>
+</g></svg>

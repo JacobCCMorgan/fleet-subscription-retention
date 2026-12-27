@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 375" role="img">
+<title>What changes when the exit rule changes?</title>
+<desc>Day-ten retention and pointwise cluster percentile intervals.</desc>
+<rect width="920" height="375" rx="16" fill="#f5f8fb"/>
+<g font-family="Arial, sans-serif">
+<text x="32" y="36" text-anchor="start" font-size="15" font-weight="700" fill="#006956">SYNTHETIC   /   TEN DAYS</text>
+<text x="32" y="74" text-anchor="start" font-size="27" font-weight="700" fill="#142b40">What changes when the exit rule changes?</text>
+<path d="M280 119V310" stroke="#c8d5de"/>
+<text x="280" y="110" text-anchor="middle" font-size="15" font-weight="400" fill="#142b40">0%</text>
+<path d="M405 119V310" stroke="#c8d5de"/>
+<text x="405" y="110" text-anchor="middle" font-size="15" font-weight="400" fill="#142b40">25%</text>
+<path d="M530 119V310" stroke="#c8d5de"/>
+<text x="530" y="110" text-anchor="middle" font-size="15" font-weight="400" fill="#142b40">50%</text>
+<path d="M655 119V310" stroke="#c8d5de"/>
+<text x="655" y="110" text-anchor="middle" font-size="15" font-weight="400" fill="#142b40">75%</text>
+<path d="M780 119V310" stroke="#c8d5de"/>
+<text x="780" y="110" text-anchor="middle" font-size="15" font-weight="400" fill="#142b40">100%</text>
+<text x="32" y="152" text-anchor="start" font-size="17" font-weight="400" fill="#142b40">Qualified proxies</text>
+<path d="M474.44 146H780.0" stroke="#006956" stroke-width="4"/>
+<path d="M474.44 139v14 M780.0 139v14" stroke="#006956" stroke-width="2"/>
+<circle cx="617.5" cy="146" r="8" fill="#006956" stroke="white" stroke-width="2"/>
+<text x="886" y="152" text-anchor="end" font-size="18" font-weight="700" fill="#006956">67.5%</text>
+<text x="32" y="200" text-anchor="start" font-size="17" font-weight="400" fill="#142b40">Independent evidence</text>
+<path d="M530.0 194H780.0" stroke="#2261a0" stroke-width="4"/>
+<path d="M530.0 187v14 M780.0 187v14" stroke="#2261a0" stroke-width="2"/>
+<circle cx="665.71" cy="194" r="8" fill="#2261a0" stroke="white" stroke-width="2"/>
+<text x="886" y="200" text-anchor="end" font-size="18" font-weight="700" fill="#2261a0">77.1%</text>
+<text x="32" y="248" text-anchor="start" font-size="17" font-weight="400" fill="#142b40">Retirement at lower end</text>
+<path d="M435.84 242H724.44" stroke="#a04415" stroke-width="4"/>
+<path d="M435.84 235v14 M724.44 235v14" stroke="#a04415" stroke-width="2"/>
+<circle cx="575.31" cy="242" r="8" fill="#a04415" stroke="white" stroke-width="2"/>
+<text x="886" y="248" text-anchor="end" font-size="18" font-weight="700" fill="#a04415">59.1%</text>
+<text x="32" y="296" text-anchor="start" font-size="17" font-weight="400" fill="#142b40">Retirement at upper end</text>
+<path d="M435.84 290H724.44" stroke="#a04415" stroke-width="4"/>
+<path d="M435.84 283v14 M724.44 283v14" stroke="#a04415" stroke-width="2"/>
+<circle cx="575.31" cy="290" r="8" fill="#a04415" stroke="white" stroke-width="2"/>
+<text x="886" y="296" text-anchor="end" font-size="18" font-weight="700" fill="#a04415">59.1%</text>
+<text x="32" y="350" text-anchor="start" font-size="16" font-weight="400" fill="#142b40">Dots show retention. Lines show 95% pointwise intervals from whole-firm resampling.</text>
+</g></svg>

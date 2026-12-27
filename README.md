@@ -6,6 +6,14 @@ Reading each subscription as soon as possible lets the export schedule influence
 the reported result. This library gives the whole expiry month a common observation
 date and keeps unresolved cases in the population for follow-up.
 
+**How much retention can the evidence support?** In a separate
+[synthetic walkthrough](examples/synthetic/synthetic_report.md), two of
+ten terms have confirmed exits. Treating the other eight as retained
+misses a proxy exit, a retirement and a break in observation. The
+calendar-time estimate is 67.5% under explicit assumptions.
+
+![Synthetic daily exposure and risk sets](examples/synthetic/synthetic_risk.svg)
+
 ## Run the synthetic example
 
 Python 3.10 or later is sufficient. The example runs offline from the repository root.
@@ -115,7 +123,7 @@ a forecast or certify a production cutoff.
 
 ## How far can the history be reconstructed?
 
-The published examples, fixtures and tests are synthetic. The workflow was also
+The published examples, fixtures and tests are synthetic. The snapshot workflow was also
 checked privately against operating records, using local identity resolution
 and de-identified comparisons. Those inputs and private adapters are excluded.
 These are offline checks. No deployment or business impact is claimed.
@@ -212,10 +220,11 @@ Expiry extensions do not demonstrate payment. Log dates lack times and their
 zone may be unverified. An absent record does not rule out a hardware swap.
 An observed cutoff in one export cannot establish another export's cutoff.
 
-## Test
+## Test the minimal installation
 
-In a clean virtual environment, install the development dependencies and run
-the same checks as CI.
+In a clean virtual environment, run the minimal CI checks. Three test
+modules require optional packages and skip in this configuration.
+The full CI configuration below exercises those modules too.
 
 ```sh
 python -m pip install ".[dev]"
@@ -224,8 +233,32 @@ python -m fsr.synthetic_demo
 ```
 
 The tests cover identity conflicts, maturity boundaries, status precedence,
-organisation outcomes and the command-line example. The runtime uses only
+organisation outcomes and the command-line example. The core uses only
 the standard library. See [LICENSE](LICENSE) for the MIT terms.
+
+## Rebuild the synthetic retention report
+
+Use a clean Python 3.10 or 3.12 environment for the pinned optional tools.
+The original snapshot example and the point estimators need only
+the standard library. NumPy adds whole-organisation resampling.
+
+```sh
+python -m pip install ".[stats]"
+python -m fsr.retention.synthetic_report
+```
+
+To recreate the report and both figures, add `--write synthetic_output`
+to the last command. The destination must be new. The report runs offline.
+For the independent DuckDB checks and full test suite, install
+`".[dev,stats,audit]"` and run `python -m pytest -q`.
+
+![Synthetic day-ten sensitivity intervals](examples/synthetic/synthetic_scenarios.svg)
+
+The two retirement scenarios agree because the synthetic closure has an
+exact date. The intervals describe variation across resampled organisations.
+Changing which departures count as events changes the retention estimate.
+Check closure and replacement records before treating an exit as customer
+loss. This small illustration cannot establish a population effect.
 
 ## Observation histories
 

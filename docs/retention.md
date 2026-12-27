@@ -120,3 +120,31 @@ signing for year assignment. If a retirement bracket straddles the
 opening without evidence at entry, the late scenario raises an error.
 Resolve that ambiguity first. Never infer opening membership from the
 later endpoint.
+
+## Pointwise cluster intervals
+
+bootstrap.intervals accepts a mapping of scenario names to eligible
+segments on a common clock, positive horizons and an explicit integer
+seed. The fictional example uses NumPy 2.2.6, PCG64 seed 81 and 2,000
+draws. Sort the union of known firm keys. Draw as many integer indices
+as there are firms with replacement. Apply each multiplicity to every
+segment of every term at that firm. Reuse the stream across scenarios
+and horizons. A firm drawn twice is still a single firm.
+
+First require an eligible point in the original sample. Missing firm
+keys block intervals for horizons after affected terms enter. Draws
+recheck time support, not firm disclosure or yearly eligibility.
+valid counts successful draws. failures groups unsuccessful draws by
+reason. Return no limits if any draw fails. With complete support take
+the values at zero-based indices round((B - 1) * p) for p equal to
+0.025 and 0.975, rounding halves to even. Do not interpolate.
+These intervals describe sampling variability under independent firms,
+not uncertainty about unobserved events. A handful of firms is not
+enough to validate nominal coverage.
+
+The independent reference in tests/sql/synthetic_risk.sql expands days
+from a second, hand-entered ledger. The test checks every risk count,
+firm count, event count, daily product and opening denominator, with an
+absolute tolerance of 1e-12 for floating point only. The minimal test
+run skips the three modules that need NumPy or DuckDB. The full run
+also compares the complete output byte for byte with examples/synthetic.

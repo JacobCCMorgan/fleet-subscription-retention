@@ -14,6 +14,8 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+stats = ["numpy==2.2.6"]
+audit = ["duckdb==1.4.1"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
