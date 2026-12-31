@@ -93,3 +93,23 @@ nonrenewed row gets one review task. Reconcile identities before assigning
 closures. Check billing holds, short extensions, activation and device
 replacement separately. Renewals and immature rows do not enter this queue.
 The queue lists questions for a reviewer. No payment or contact is inferred.
+
+### Strata and joint disclosure checks
+
+Use `bands(roster.members, factor)` before looking at outcomes. Choose a single factor.
+
+| Factor | Ordered bins |
+| --- | --- |
+| `size` | One or at least two subscriptions in this roster |
+| `days` | 3-12, 13-22 and 23-33 days to expiry, inclusive. Other leads are outside this design and raise an error. |
+| `tenure` | Zero, one, two or at least three completed years as of the roster day. Unknown tenure has a separate bin. |
+
+Start with the leftmost band containing fewer than five distinct organisations. Combine it with the adjacent known band with fewer organisations, preferring the left on ties. Take the union of organisation keys and restart from the left. Use only the overall cohort if a size band falls short, only one known band remains, or the unknown tenure band has fewer than five organisations, **even when empty**. Never merge unknown tenure with known tenure.
+
+`stratify(roster.members, decisions, factor)` returns private (band, summary) pairs. The subscription counts are local to the band. Each represented organisation contributes once in that band, with its outcome over the entire cohort. Never add those organisation counts across bands.
+
+For the synthetic display, use `protect(atoms, groups, rates)` once for related panels at a single grain. Predefine disjoint cells including zeros, such as the joint outcomes at two cutoffs. Pass their counts by name, name each aggregate with its list of distinct cell names, and request each rate as a pair of numerator and denominator names. Include every contributing cell. The numerator must be a subset of the denominator. A projecting panel may omit entries but must never add derived values from the private tables.
+
+A cell below five, including zero, displays as `<5`. Any aggregate touching it displays as `withheld`. A rate and both Wilson limits are absent (`None`) unless the numerator, denominator and a nonempty complement are all visible or computable from visible cells. For example, two hidden counts below five with a published sum of eight would both have to equal four. With this suppression rule, changing any hidden cell anywhere from zero to four cannot alter the display, even when equations from multiple panels are combined.
+
+This guarantee assumes fixed names and membership definitions, independently variable counts and no outside constraints. It does not cover external totals, links between units, structural zeros, data-dependent labels or a separate release. Withhold a panel if those assumptions cannot be established. Exact examples are fictional.
