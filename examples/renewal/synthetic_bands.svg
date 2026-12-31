@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 284" role="img" aria-labelledby="heading summary">
+<title id="heading">Confirmed renewals by time to expiry</title>
+<desc id="summary">Synthetic common-cutoff counts. Each bar uses all terms in its band.</desc>
+<rect width="760" height="284" fill="#f4f7fa" rx="14"/>
+<g font-family="Arial, sans-serif" fill="#163553">
+<text x="28" y="36" font-size="15" font-weight="bold">SYNTHETIC   /   COMMON CUTOFF</text>
+<text x="28" y="72" font-size="25" font-weight="bold">Confirmed share by time to expiry</text>
+<text x="28" y="117" font-size="18">3-12 days</text>
+<rect x="174" y="98" width="370" height="23" rx="4" fill="#d6e0eb"/>
+<rect x="174" y="98" width="246.67" height="23" rx="4" fill="#006d68"/>
+<text x="560" y="117" font-size="18">12/18 (66.7%)</text>
+<text x="28" y="162" font-size="18">13-22 days</text>
+<rect x="174" y="143" width="370" height="23" rx="4" fill="#d6e0eb"/>
+<rect x="174" y="143" width="185.00" height="23" rx="4" fill="#006d68"/>
+<text x="560" y="162" font-size="18">6/12 (50.0%)</text>
+<text x="28" y="207" font-size="18">23-33 days</text>
+<rect x="174" y="188" width="370" height="23" rx="4" fill="#d6e0eb"/>
+<rect x="174" y="188" width="123.33" height="23" rx="4" fill="#006d68"/>
+<text x="560" y="207" font-size="18">6/18 (33.3%)</text>
+<text x="28" y="259" font-size="16">All terms in each band, including pending cases.</text>
+</g>
+</svg>

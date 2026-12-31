@@ -113,3 +113,31 @@ For the synthetic display, use `protect(atoms, groups, rates)` once for related 
 A cell below five, including zero, displays as `<5`. Any aggregate touching it displays as `withheld`. A rate and both Wilson limits are absent (`None`) unless the numerator, denominator and a nonempty complement are all visible or computable from visible cells. For example, two hidden counts below five with a published sum of eight would both have to equal four. With this suppression rule, changing any hidden cell anywhere from zero to four cannot alter the display, even when equations from multiple panels are combined.
 
 This guarantee assumes fixed names and membership definitions, independently variable counts and no outside constraints. It does not cover external totals, links between units, structural zeros, data-dependent labels or a separate release. Withhold a panel if those assumptions cannot be established. Exact examples are fictional.
+
+### Reproducible review
+
+Run the command in the [project overview](../README.md) with a fresh output path.
+The installed package also accepts `python -I -m fsr.renewal.synthetic_report`.
+Without arguments the command prints Markdown. With `--write DIR` it creates
+`synthetic_review.md` and `synthetic_bands.svg` together. The chart uses all
+subscriptions in each lead-time band. Its adjacent table carries both units.
+
+The [fixture](../examples/renewal/synthetic_review.md) uses a June 28, 2035 roster.
+Each of six blocks has four single-term and two two-term companies. A billing hold,
+a short extension, a deletion and an older device closing each generate a different
+check. The activation of a later term offsets the earlier apparent renewal in the
+individual count. Only the assumed status reversal changes the common count in the
+conditional scenario. Six repeated blocks make differences easy to trace. They provide
+no evidence about real prevalence or independent sampling.
+
+For the exact inputs use `walkthrough()` in `fsr.renewal.synthetic_report`. The
+returned roster and readings are synthetic. For other inputs keep source metadata,
+keys, review tasks, unresolved observations and exact summaries private. Do not
+publish tables solely on the basis of the suppression demonstration.
+
+With the development and audit extras installed, run
+`python -m pytest -q tests/test_synthetic_renewal_sql.py tests/test_synthetic_walkthrough_sql.py`.
+The first query builds independent fictional rows and checks both denominators,
+reasons, bounds and Wilson limits. The second checks each term against a separate
+eight-term specification before aggregating the three readings. The SQL checks
+are skipped in the minimal installation.

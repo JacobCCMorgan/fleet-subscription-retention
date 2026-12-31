@@ -6,6 +6,51 @@ Reading each subscription as soon as possible lets the export schedule influence
 the reported result. This library gives the whole expiry month a common observation
 date and keeps unresolved cases in the population for follow-up.
 
+## The same renewal rate can hide different cases
+
+In the [synthetic monthly review](examples/renewal/synthetic_review.md), the common snapshot
+and the first mature snapshot per term both count **24 of 48 terms as renewed**.
+They disagree on **12 terms**.
+Six early renewals turn up unpaid on the common list. Six other terms initially look
+expired but subsequently show a new term. A manager looking only at the rate would miss
+both groups.
+
+| Reading | Terms | Firms |
+| --- | --- | --- |
+| Common snapshot | 24/48 | 12/36 |
+| First mature snapshot per term | 24/48 | 12/36 |
+| Assumed day end | 30/48 | 18/36 |
+
+Terms count renewals. Firms count only companies that renewed every term.
+Use the common snapshot to flag **24 terms for review**. Of these, 12 did not renew
+and 12 remain unresolved. The other views test timing assumptions.
+
+The operating share is 50% across the expiry group and 66.7% among 36 known outcomes.
+The 12 remaining terms need evidence. Excluding them changes the question.
+Review billing holds separately from short extensions, closures and equipment replacement.
+
+![Synthetic renewal shares by time to expiry](examples/renewal/synthetic_bands.svg)
+
+| Days to expiry on roster day | 3-12 | 13-22 | 23-33 |
+| --- | --- | --- | --- |
+| Confirmed terms / all | 12/18 | 6/12 | 6/18 |
+
+[Open the original figure](examples/renewal/synthetic_bands.svg?raw=1) or read the
+[renewal contract and limitations](docs/renewal.md). All examples are fictional.
+The comparison explains changes in classification. It estimates no collection or contact effect.
+
+Rebuild the review and figure with Python 3.10 or later from the repository root.
+The output directory must be new. Omit the write option to print the report.
+
+```sh
+PYTHONPATH=src python3 -m fsr.renewal.synthetic_report --write review-output
+```
+
+The original two-snapshot example below uses a different month.
+The retention analysis follows time at risk in a separate population.
+
+## Time at risk
+
 **How much retention can the evidence support?** In a separate
 [synthetic walkthrough](examples/synthetic/synthetic_report.md), two of
 ten terms have confirmed exits. Treating the other eight as retained
@@ -14,7 +59,10 @@ calendar-time estimate is 67.5% under explicit assumptions.
 
 ![Synthetic daily exposure and risk sets](examples/synthetic/synthetic_risk.svg)
 
-## Run the synthetic example
+[Open the risk-set figure](examples/synthetic/synthetic_risk.svg?raw=1)
+or [read the daily table](examples/synthetic/synthetic_report.md#daily-risk-sets).
+
+## Run the snapshot example
 
 Python 3.10 or later is sufficient. The example runs offline from the repository root.
 
@@ -224,6 +272,9 @@ An observed cutoff in one export cannot establish another export's cutoff.
 
 In a clean virtual environment, run the minimal CI checks. Tests that
 require NumPy or DuckDB skip here. The full CI job exercises them too.
+The minimal run reports six skips. Five are whole modules (two NumPy
+modules and three SQL modules). One is an individual interval test.
+A skipped module can contain several tests.
 
 ```sh
 python -m pip install ".[dev]"
@@ -252,6 +303,9 @@ For the independent DuckDB checks and full test suite, install
 `".[dev,stats,audit]"` and run `python -m pytest -q`.
 
 ![Synthetic day-ten sensitivity intervals](examples/synthetic/synthetic_scenarios.svg)
+
+[Open the sensitivity figure](examples/synthetic/synthetic_scenarios.svg?raw=1)
+or [read the interval table](examples/synthetic/synthetic_report.md#day-ten-sensitivity).
 
 The two retirement scenarios agree because the synthetic closure has an
 exact date. The intervals describe variation across resampled organisations.

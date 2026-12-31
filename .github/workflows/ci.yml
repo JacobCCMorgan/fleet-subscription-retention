@@ -26,6 +26,10 @@ jobs:
         run: |
           python -m pip install .
           python -I -m fsr.synthetic_demo
+      - name: Rebuild the installed renewal walkthrough
+        run: |
+          python -I -m fsr.renewal.synthetic_report --write "$RUNNER_TEMP/renewal"
+          diff -ru examples/renewal "$RUNNER_TEMP/renewal"
       - name: Install test dependencies
         run: python -m pip install ".[dev]"
       - name: Enable statistical and SQL checks
