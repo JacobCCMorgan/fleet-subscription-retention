@@ -188,6 +188,6 @@ The independent reference in tests/sql/synthetic_risk.sql expands days
 from a second, hand-entered ledger. The test checks every risk count,
 firm count, event count, daily product and opening denominator, with an
 absolute tolerance of 1e-12 for floating point only. The minimal test
-run skips the three modules that need NumPy or DuckDB and the individual
+run skips the three retention modules that need NumPy or DuckDB and the individual
 test of interval failures by horizon, which requires NumPy. The full run
 also compares the complete output byte for byte with examples/synthetic.

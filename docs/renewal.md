@@ -50,3 +50,46 @@ changing records and no earlier contradiction. A conflicting next-day start can 
 A missing next-day observation is no confirmation. Ambiguity, failed linkage and bounded
 search failures retain the common decision and a diagnostic. No sensitivity view changes
 the operating queue.
+
+### From subscription decisions to company outcomes
+
+Build one tuple of `Decision(key, org, outcome, reason, flags)` from each reading separately.
+Use unique subscription keys and full canonical organisation keys from the roster, one complete
+expiry cohort and a single cutoff policy. Supply nonempty trimmed text, including each reason
+and each flag. Flags form a tuple without duplicates. `summarise` rejects duplicate subscription
+keys. It cannot establish that upstream data are complete or all from the same reading.
+
+- `summary.outcomes` counts renewed, not renewed, pending, extended and immature separately.
+  In `summary.subscriptions` a short extension joins pending. Immature stays separate.
+- A pending or extended subscription makes the organisation undecided, even with immature
+  subscriptions. Otherwise any immature member makes it immature. With all outcomes known,
+  report all renewed, none renewed or partly renewed. Partial renewal is known.
+- `summarise(decisions, keys=group)` takes a set of subscription keys from the whole cohort.
+  Subscription metrics use only that set. For each organisation touched by the set, company
+  metrics count its **whole cohort** outcome once. The same company can appear in several
+  groups. Do not add company counts across groups.
+- Each table carries total and known denominators, counts, `all_rates` and `known_rates`.
+  A rate gives the numerator, denominator, fraction and two-sided 95% Wilson limits using
+  z = 1.959963984540054. At zero denominator the fraction and both limits are absent.
+  Limits describe one cell. Shared organisations can make subscription intervals too narrow.
+  Company intervals describe a different unit.
+- Scenario bounds use the full denominator. At the lower bound only observed renewals count.
+  At the upper bound, pending and immature subscriptions can renew. A company cannot reach
+  full renewal with even one known nonrenewal. These are sensitivity limits, not statistical
+  intervals or forecasts.
+- `reason_rates[(category, reason)]` shows the number of distinct organisations, a rate over
+  all selected subscriptions and a rate within the category. The within denominator pools
+  short extensions with pending. Reasons present elsewhere in this reading have zero counts
+  in groups where absent. Raw reason and flag counts cover only selected rows. Multiple flags
+  may apply to one row. Keep keys, the firm map, exact counts and unprotected reports private.
+
+The optional DuckDB reference in `tests/sql/synthetic_renewal.sql` starts from synthetic
+decisions. It checks both grains, reason support, alternative denominators, scenario
+bounds and interval endpoints for the whole cohort, a selection and an empty group.
+
+Use `review.decisions(readings)` on one complete view from `compare`.
+Pass only its common view to `review.worklist`. Every mature unresolved or
+nonrenewed row gets one review task. Reconcile identities before assigning
+closures. Check billing holds, short extensions, activation and device
+replacement separately. Renewals and immature rows do not enter this queue.
+The queue lists questions for a reviewer. No payment or contact is inferred.

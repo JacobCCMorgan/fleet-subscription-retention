@@ -222,9 +222,8 @@ An observed cutoff in one export cannot establish another export's cutoff.
 
 ## Test the minimal installation
 
-In a clean virtual environment, run the minimal CI checks. Three test
-modules require optional packages and skip in this configuration.
-The full CI configuration below exercises those modules too.
+In a clean virtual environment, run the minimal CI checks. Tests that
+require NumPy or DuckDB skip here. The full CI job exercises them too.
 
 ```sh
 python -m pip install ".[dev]"
